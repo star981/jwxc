@@ -1,0 +1,3 @@
+# 仅重新生成报告时需要；运行系统只需 requirements.txt。
+reportlab==4.4.9
+Pillow==13.0.0

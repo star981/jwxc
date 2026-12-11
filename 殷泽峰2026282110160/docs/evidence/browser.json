@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-11",
+  "environment": "Windows; 实际浏览器; 本机 FastAPI/Uvicorn 服务",
+  "method": "通过网页控件执行并读取可见结果",
+  "passed": true,
+  "checks": ["创建语料库", "上传 requirements.txt 并查看抽取内容", "修改标题及正文并保存", "不存在关键词显示暂无匹配", "中文标题检索命中", "修改状态和来源哈希可见"],
+  "screenshots": ["docs/images/界面实测.jpg", "docs/images/来源信息.jpg"],
+  "limits": "未通过网页逐项点击删除或下载；原文件字节一致性与级联删除由 HTTP 集成测试验证。未完成 Linux 验证。"
+}

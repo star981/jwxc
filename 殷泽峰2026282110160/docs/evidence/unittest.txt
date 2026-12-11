@@ -1,0 +1,25 @@
+test_bad_and_unsupported_files (test_app.ExtractionTests.test_bad_and_unsupported_files) ... invalid pdf header: b'bad'
+EOF marker not found
+EOF marker not found
+ok
+test_blank_pdf (test_app.ExtractionTests.test_blank_pdf) ... ok
+test_csv (test_app.ExtractionTests.test_csv) ... ok
+test_docx (test_app.ExtractionTests.test_docx) ... ok
+test_docx_expansion_limit (test_app.ExtractionTests.test_docx_expansion_limit) ... ok
+test_file_limit (test_app.ExtractionTests.test_file_limit) ... ok
+test_gb18030 (test_app.ExtractionTests.test_gb18030) ... ok
+test_html_skips_scripts (test_app.ExtractionTests.test_html_skips_scripts) ... ok
+test_json (test_app.ExtractionTests.test_json) ... ok
+test_pdf (test_app.ExtractionTests.test_pdf) ... ok
+test_txt_and_md (test_app.ExtractionTests.test_txt_and_md) ... ok
+test_duplicates_and_rollback (test_app.HTTPTests.test_duplicates_and_rollback) ... ok
+test_failed_import_has_no_partial_row (test_app.HTTPTests.test_failed_import_has_no_partial_row) ... ok
+test_full_crud_search_source_and_cascade (test_app.HTTPTests.test_full_crud_search_source_and_cascade) ... ok
+test_invalid_input_origin_and_missing (test_app.HTTPTests.test_invalid_input_origin_and_missing) ... ok
+test_reopen_preserves_data (test_app.HTTPTests.test_reopen_preserves_data) ... ok
+test_static_assets (test_app.HTTPTests.test_static_assets) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 1.765s
+
+OK

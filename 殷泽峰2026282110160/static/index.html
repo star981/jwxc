@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>语料库管理实验</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header><div><small>武汉大学开源软件与技术课程 2026</small><h1>多格式数据抽取与语料库管理</h1><p>本地抽取 · 原文保留 · 可编辑语料</p></div><div class="author">殷泽峰<br>2026282110160</div></header>
+<main>
+<aside><h2>语料库</h2><form id="create-corpus"><label>新语料库名称<input id="corpus-name" required maxlength="120" placeholder="输入名称"></label><label>描述<textarea id="corpus-description" rows="2" maxlength="2000"></textarea></label><button>创建语料库</button></form><nav id="corpora" aria-label="语料库列表"></nav></aside>
+<section><div class="section-head"><div><h2 id="active-name">请选择或创建语料库</h2><p id="active-description"></p></div><div><button id="edit-corpus" class="secondary" disabled>修改语料库</button><button id="delete-corpus" class="danger" disabled>删除语料库</button></div></div>
+<div id="workspace" hidden><div class="toolbar"><label class="upload">导入文件<input id="upload" type="file" accept=".txt,.md,.csv,.json,.html,.htm,.docx,.pdf"></label><span>TXT / Markdown / CSV / JSON / HTML / DOCX / PDF · ≤ 5 MiB</span></div><form id="search-form"><input id="search" placeholder="按标题或正文搜索" aria-label="搜索词"><button>搜索</button></form><div class="columns"><div id="documents" aria-label="文档列表"></div><article id="editor"><p class="empty">选择文档查看抽取结果与来源信息。</p></article></div></div>
+</section></main><div id="status" role="status" aria-live="polite">就绪</div><footer>确定性解析，不调用大模型。仅限本地课程演示；扫描 PDF 与图片暂不支持。</footer>
+</body></html>
