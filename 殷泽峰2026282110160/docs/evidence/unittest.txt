@@ -15,11 +15,12 @@ test_txt_and_md (test_app.ExtractionTests.test_txt_and_md) ... ok
 test_duplicates_and_rollback (test_app.HTTPTests.test_duplicates_and_rollback) ... ok
 test_failed_import_has_no_partial_row (test_app.HTTPTests.test_failed_import_has_no_partial_row) ... ok
 test_full_crud_search_source_and_cascade (test_app.HTTPTests.test_full_crud_search_source_and_cascade) ... ok
+test_https_origin_behind_proxy (test_app.HTTPTests.test_https_origin_behind_proxy) ... ok
 test_invalid_input_origin_and_missing (test_app.HTTPTests.test_invalid_input_origin_and_missing) ... ok
 test_reopen_preserves_data (test_app.HTTPTests.test_reopen_preserves_data) ... ok
 test_static_assets (test_app.HTTPTests.test_static_assets) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 1.765s
+Ran 18 tests in 1.399s
 
 OK

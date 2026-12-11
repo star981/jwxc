@@ -79,7 +79,9 @@ class HTTPTests(unittest.TestCase):
         request = Request(self.base + quote(path, safe='/?=&%'), data=json.dumps(body).encode() if body is not None else None, method=method, headers=headers or {})
         try:
             with urlopen(request, timeout=5) as r: return r.status, json.load(r)
-        except HTTPError as e: return e.code, json.load(e)
+        except HTTPError as e:
+            with e:
+                return e.code, json.load(e)
     def create(self, name):
         code, row = self.req('/api/corpora', 'POST', {'name': name}); self.assertEqual(code, 201); return row['id']
     def upload(self, cid, text=b'hello corpus', name='a.txt'):
@@ -114,6 +116,13 @@ class HTTPTests(unittest.TestCase):
         for path, method, body, expected in [('/api/corpora', 'POST', {'name': ' '}, 400), ('/api/corpora/abc', 'GET', None, 400), ('/api/documents/999999', 'GET', None, 404), ('/unknown', 'GET', None, 404), ('/api/corpora', 'POST', [], 400)]:
             with self.subTest(path=path, body=body): self.assertEqual(self.req(path, method, body)[0], expected)
         self.assertEqual(self.req('/api/corpora', 'POST', {'name': '跨域'}, {'Origin': 'http://other.test'})[0], 403)
+    def test_https_origin_behind_proxy(self):
+        host = 'example-8000.app.github.dev'
+        self.assertEqual(self.req('/api/corpora', 'POST', {'name': 'HTTPS转发'}, {'Host': host, 'Origin': 'https://' + host})[0], 201)
+        self.assertEqual(self.req('/api/corpora', 'POST', {'name': '其他HTTPS来源'}, {'Host': host, 'Origin': 'https://other.test'})[0], 403)
+        self.assertEqual(self.req('/api/corpora', 'POST', {'name': '伪造转发头'}, {'Host': host, 'Origin': 'https://other.test', 'X-Forwarded-Host': 'other.test'})[0], 403)
+        self.assertEqual(self.req('/api/corpora', 'POST', {'name': '其他端口'}, {'Host': host, 'Origin': 'https://' + host + ':1234'})[0], 403)
+        self.assertEqual(self.req('/api/corpora', 'POST', {'name': '空来源'}, {'Host': host, 'Origin': 'null'})[0], 403)
     def test_static_assets(self):
         for path in ('/', '/app.js', '/style.css'):
             with urlopen(self.base + path) as r:

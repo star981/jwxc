@@ -32,11 +32,13 @@ docker run --rm -p 127.0.0.1:8000:8000 -v ossta-data:/app/data ossta-corpus
 
 ## 交付状态
 
-2026-12-11 在 Windows / Python 3.12.14 上完成 17 项自动测试，并在真实网页验证创建、上传、编辑保存、中文检索与无匹配提示。证据见 `docs/evidence/`，实测截图见 `docs/images/`。测试样本为构造数据，不能代表任意文档的抽取准确率。
+2026-12-11 在 Windows / Python 3.12.14 上完成 18 项自动测试，并在真实网页验证创建、上传、编辑保存、中文检索与无匹配提示。证据见 `docs/evidence/`，实测截图见 `docs/images/`。测试样本为构造数据，不能代表任意文档的抽取准确率。
 
 GitHub 仓库：https://github.com/star981/jwxc ，项目位于 `殷泽峰2026282110160/` 子目录。
 
-**待完成：Linux 实机运行验证；在 Gitee/GitCode 等国内平台建立仓库并推送。GitHub 不属于课件要求的国内托管平台。**
+用户提供的 Codespaces 截图已显示 Ubuntu 24.04.5 LTS / Python 3.14.2 上旧版 17 项测试通过、服务启动并返回首页 200。截图随后暴露了 HTTPS 来源校验问题，本次已修复并通过本地 18 项测试。
+
+**待完成：最新修复版的 Codespaces 网页操作复验；在 Gitee/GitCode 等国内平台建立仓库并推送。GitHub 不属于课件要求的国内托管平台。**
 
 ## 文件
 

@@ -269,7 +269,10 @@ def make_app(store):
             raw = b''.join(chunks)
             # 在限额内读完请求再拒绝来源，避免残留请求体导致连接被重置。
             origin = request.headers.get('origin')
-            if origin and origin != 'http://' + request.headers.get('host', ''):
+            # Codespaces 等代理在外部使用 HTTPS，内部仍可能使用 HTTP。
+            # 保持主机和端口一致，允许两种协议；不据任意转发头扩大允许来源。
+            host = request.headers.get('host', '')
+            if origin and origin not in ('http://' + host, 'https://' + host):
                 return response(403, {'error': '拒绝跨来源请求'})
             body = json.loads(raw) if raw else {}
             if not isinstance(body, dict):
