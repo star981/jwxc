@@ -10,7 +10,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as PDFImage, PageBreak, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as PDFImage, PageBreak, KeepTogether, CondPageBreak
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
@@ -54,7 +54,8 @@ diagram('导入流程.png', '文件导入与事务流程', [
 pdfmetrics.registerFont(TTFont('Chinese', FONT))
 styles = {
     'body': ParagraphStyle('body', fontName='Chinese', fontSize=10.2, leading=18, spaceAfter=9, wordWrap='CJK'),
-    'title': ParagraphStyle('title', fontName='Chinese', fontSize=24, leading=36, spaceAfter=24, textColor=colors.HexColor('#153b53'), alignment=TA_CENTER),
+    'title': ParagraphStyle('title', fontName='Chinese', fontSize=24, leading=36, spaceAfter=42, textColor=colors.HexColor('#153b53')),
+    'cover': ParagraphStyle('cover', fontName='Chinese', fontSize=11.5, leading=22, spaceAfter=12, textColor=colors.HexColor('#22465a')),
     'h2': ParagraphStyle('h2', fontName='Chinese', fontSize=16, leading=24, spaceBefore=18, spaceAfter=12, keepWithNext=True, textColor=colors.HexColor('#153b53')),
     'h3': ParagraphStyle('h3', fontName='Chinese', fontSize=12.5, leading=20, spaceBefore=13, spaceAfter=8, keepWithNext=True),
     'code': ParagraphStyle('code', fontName='Chinese', fontSize=8.5, leading=14, spaceAfter=10, backColor=colors.HexColor('#eff4f7'), borderPadding=9, wordWrap='CJK'),
@@ -64,13 +65,14 @@ styles = {
 def markup(text):
     text = escape(text)
     text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
-    return text.replace('`', '')
+    return re.sub(r'https://github\.com/[a-zA-Z0-9_/-]+', r'<link href="\g<0>" color="#116783">\g<0></link>', text.replace('`', ''))
 
 lines = (DOCS / '完整实验报告.md').read_text(encoding='utf-8').splitlines()
 story, paragraph, code = [], [], None
+on_cover = True
 def flush():
     if paragraph:
-        story.append(Paragraph(markup(' '.join(paragraph)), styles['body'])); paragraph.clear()
+        story.append(Paragraph(markup(' '.join(paragraph)), styles['cover' if on_cover else 'body'])); paragraph.clear()
 
 for line in lines:
     if line.startswith('```'):
@@ -82,18 +84,23 @@ for line in lines:
     if code is not None: code.append(line); continue
     if not line.strip(): flush(); continue
     if line.startswith('# '):
-        flush(); story.extend([Spacer(1, 85), Paragraph(markup(line[2:]), styles['title'])]); continue
+        flush(); story.extend([Spacer(1, 150), Paragraph(markup(line[2:]), styles['title'])]); continue
     if line.startswith('## '):
         flush()
-        if line == '## 摘要': story.extend([Spacer(1,20), PageBreak()])
+        if line == '## 摘要':
+            on_cover = False
+            story.append(PageBreak())
+        story.append(CondPageBreak(135))
         story.append(Paragraph(markup(line[3:]), styles['h2'])); continue
     if line.startswith('### '):
-        flush(); story.append(Paragraph(markup(line[4:]), styles['h3'])); continue
+        flush(); story.append(CondPageBreak(115))
+        story.append(Paragraph(markup(line[4:]), styles['h3'])); continue
     image = re.fullmatch(r'!\[(.+?)\]\((.+?)\)', line)
     if image:
         flush(); path = DOCS / image.group(2)
         with Image.open(path) as im: w, h = im.size
-        width = 475; height = width*h/w
+        width = 451 if path.suffix == '.jpg' else 475
+        height = width*h/w
         story.append(KeepTogether([PDFImage(str(path), width=width, height=height), Spacer(1,6), Paragraph(escape(image.group(1)), styles['caption'])])); continue
     if line.startswith('- '):
         flush(); story.append(Paragraph('• '+markup(line[2:]), styles['body'])); continue
@@ -104,9 +111,21 @@ flush()
 
 def page_frame(canvas, doc):
     canvas.saveState(); canvas.setFont('Chinese', 8); canvas.setFillColor(colors.HexColor('#637a8c'))
+    if doc.page == 1:
+        canvas.setFillColor(colors.HexColor('#146c87'))
+        canvas.rect(54, 706, 38, 4, fill=1, stroke=0)
+        canvas.setFont('Chinese', 11)
+        canvas.drawString(54, 724, '开源软件与技术    /    课程实验报告                                     2026')
+        canvas.setStrokeColor(colors.HexColor('#bacfd8'))
+        canvas.line(54, 570, 540, 570)
+        canvas.line(54, 298, 540, 298)
+        canvas.setFont('Chinese', 10)
+        canvas.drawString(54, 267, 'Python    /    FastAPI    /    SQLite                                    HTML    /    CSS    /    JavaScript')
     if doc.page > 1:
+        canvas.setFont('Chinese', 8)
         canvas.drawString(48, 812, '多格式数据抽取与语料库管理 | 殷泽峰 2026282110160')
         canvas.setStrokeColor(colors.HexColor('#d7e2e9')); canvas.line(48,804,547,804)
+    canvas.setFont('Chinese', 8); canvas.setFillColor(colors.HexColor('#637a8c'))
     canvas.drawString(48, 28, '武汉大学开源软件与技术课程 2026')
     canvas.drawRightString(547, 28, str(doc.page)); canvas.restoreState()
 

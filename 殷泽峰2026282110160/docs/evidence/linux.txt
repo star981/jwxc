@@ -1,0 +1,67 @@
+武汉大学开源软件与技术课程 2026  ·  殷泽峰 2026282110160
+2026-12-12  Linux 环境验证（GitHub Actions 日志摘录，保留测试结果，省略时间戳和依赖下载输出）
+https://github.com/star981/jwxc/actions/runs/48921655959/job/150462079552
+验证分支 verify/ossta-linux-20261212
+提交 3eef8b918c40c4e559786650b422b8d21ba62f02
+工作流 .github/workflows/ossta-linux.yml
+结论 success
+
+执行顺序
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python tests/check_examples.py
+docker build -t ossta-course .
+docker run -d --name course-test -p 127.0.0.1:8000:8000 ossta-course
+等待首页可用，再从宿主机发起 HTTP 请求。容器测试使用单独的 TXT 文件。
+
+日志摘录
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Python 3.12.16
+test_bad_and_unsupported_files (test_app.ExtractionTests.test_bad_and_unsupported_files) ... invalid pdf header: b'bad'
+EOF marker not found
+EOF marker not found
+ok
+test_blank_pdf (test_app.ExtractionTests.test_blank_pdf) ... ok
+test_csv (test_app.ExtractionTests.test_csv) ... ok
+test_docx (test_app.ExtractionTests.test_docx) ... ok
+test_docx_expansion_limit (test_app.ExtractionTests.test_docx_expansion_limit) ... ok
+test_file_limit (test_app.ExtractionTests.test_file_limit) ... ok
+test_gb18030 (test_app.ExtractionTests.test_gb18030) ... ok
+test_html_skips_scripts (test_app.ExtractionTests.test_html_skips_scripts) ... ok
+test_json (test_app.ExtractionTests.test_json) ... ok
+test_pdf (test_app.ExtractionTests.test_pdf) ... ok
+test_txt_and_md (test_app.ExtractionTests.test_txt_and_md) ... ok
+test_duplicates_and_rollback (test_app.HTTPTests.test_duplicates_and_rollback) ... ok
+test_failed_import_has_no_partial_row (test_app.HTTPTests.test_failed_import_has_no_partial_row) ... ok
+test_full_crud_search_source_and_cascade (test_app.HTTPTests.test_full_crud_search_source_and_cascade) ... ok
+test_https_origin_behind_proxy (test_app.HTTPTests.test_https_origin_behind_proxy) ... ok
+test_invalid_input_origin_and_missing (test_app.HTTPTests.test_invalid_input_origin_and_missing) ... ok
+test_reopen_preserves_data (test_app.HTTPTests.test_reopen_preserves_data) ... ok
+test_static_assets (test_app.HTTPTests.test_static_assets) ... ok
+Ran 18 tests in 0.523s
+OK
+PASS  01-借阅须知.txt  HTTP 201  正文 68 字符  原件逐字节一致
+PASS  02-共读活动.md  HTTP 201  正文 102 字符  原件逐字节一致
+PASS  03-馆藏清单.csv  HTTP 201  正文 92 字符  原件逐字节一致
+PASS  04-场地预约.json  HTTP 201  正文 124 字符  原件逐字节一致
+PASS  05-开放公告.html  HTTP 201  正文 92 字符  原件逐字节一致
+PASS  06-读书会纪要.docx  HTTP 201  正文 177 字符  原件逐字节一致
+PASS  07-馆际互借.pdf  HTTP 201  正文 202 字符  原件逐字节一致
+PASS  蓝鲸计划  仅命中 Markdown、DOCX 两篇正文
+PASS  编辑后重新读取正文成功，原 DOCX 保持不变
+PASS  重复导入 409，损坏 JSON 400，库内仍为 7 篇
+PASS  删除临时语料库后，原文档返回 404
+#13 naming to docker.io/library/ossta-course done
+curl: (56) Recv failure: Connection reset by peer
+POST corpora 201
+POST corpora/1/documents 201
+GET corpora/1/documents 200
+GET documents/1/source 200
+PASS: create, import, list and download original
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+记录说明
+损坏 PDF 用例故意传入 bad。解析器输出格式告警，该用例按预期拒绝文件。
+首次探测发生连接重置。curl 在启动期间重试，首页随后返回 200，四次接口调用均成功。
+HTML、DOCX 等七个随包样例由临时 HTTP 服务验证，未将其导入实际演示数据库。
+测试以 HTTPS Origin 和相同主机名模拟外部转发，不涉及真实 Codespaces 会话。

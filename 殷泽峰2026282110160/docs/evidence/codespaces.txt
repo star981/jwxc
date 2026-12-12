@@ -1,0 +1,16 @@
+武汉大学开源软件与技术课程 2026  ·  殷泽峰 2026282110160
+早期版本记录，摘自实验终端和浏览器截图。省略了临时网址、网络地址及重复输出。
+
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+Python 3.14.2
+Ran 17 tests in 0.553s
+OK
+Application startup complete.
+Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+当时的终端已在项目目录中。重复执行 cd 时提示目录不存在，之后的测试与启动仍然成功。
+首页、app.js、style.css 与 /api/corpora 的 GET 请求均返回 200。favicon.ico 返回 404。
+部分预期的 HTTP 错误响应触发 ResourceWarning，测试辅助代码后来改为显式关闭响应。
+在浏览器点击“创建语料库”时，页面提示“拒绝跨来源请求”。旧版仅接受 http:// 与 Host 的组合。
+
+修复版对同主机同端口的 HTTPS 来源增加回归测试，Linux 验证结果见 linux.txt。
