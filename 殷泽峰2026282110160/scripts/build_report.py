@@ -65,7 +65,7 @@ styles = {
 def markup(text):
     text = escape(text)
     text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
-    return re.sub(r'https://github\.com/[a-zA-Z0-9_/-]+', r'<link href="\g<0>" color="#116783">\g<0></link>', text.replace('`', ''))
+    return re.sub(r'https://(?:github|gitee)\.com/[a-zA-Z0-9_/-]+', r'<link href="\g<0>" color="#116783">\g<0></link>', text.replace('`', ''))
 
 lines = (DOCS / '完整实验报告.md').read_text(encoding='utf-8').splitlines()
 story, paragraph, code = [], [], None

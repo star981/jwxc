@@ -8,7 +8,7 @@
 
 ## 运行项目
 
-先进入包含 `app.py` 的目录。解压后进入 `殷泽峰2026282110160` 即可。从 [GitHub 仓库](https://github.com/star981/jwxc) 启动时，若终端已在该子目录中，请直接运行下面的命令。
+从 [Gitee 课程仓库](https://gitee.com/jiuweixingchen/jwxc) 或 [GitHub 开发仓库](https://github.com/star981/jwxc) 获取项目，也可直接解压提交包。进入含 `app.py` 的 `殷泽峰2026282110160` 目录后，执行下列命令。
 
 推荐在 Linux 或 Codespaces 使用 Python 3.12。
 
