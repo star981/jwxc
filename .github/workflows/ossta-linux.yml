@@ -25,12 +25,15 @@ jobs:
           python -m pip install -r requirements.txt
       - name: Run the 18 extraction and HTTP tests
         run: python -m unittest discover -s tests -v
+      - name: Check all seven course examples over HTTP
+        run: python tests/check_examples.py
       - name: Build the submitted Dockerfile
         run: docker build -t ossta-course .
       - name: Exercise the container on the loopback interface
         run: |
           docker run -d --name course-test -p 127.0.0.1:8000:8000 ossta-course
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ -o /dev/null
+          trap 'docker logs course-test' EXIT
+          curl --retry 8 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8000/ -o /dev/null
           python - <<'PY'
           import base64, json, urllib.request
           def req(path, body=None):
