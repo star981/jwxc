@@ -1,0 +1,51 @@
+name: OSSTA Linux verification
+on:
+  push:
+    branches: [verify/ossta-linux-20261212]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: 殷泽峰2026282110160
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install project dependencies
+        run: |
+          cat /etc/os-release
+          python --version
+          python -m pip install -r requirements.txt
+      - name: Run the 18 extraction and HTTP tests
+        run: python -m unittest discover -s tests -v
+      - name: Build the submitted Dockerfile
+        run: docker build -t ossta-course .
+      - name: Exercise the container on the loopback interface
+        run: |
+          docker run -d --name course-test -p 127.0.0.1:8000:8000 ossta-course
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ -o /dev/null
+          python - <<'PY'
+          import base64, json, urllib.request
+          def req(path, body=None):
+              data = json.dumps(body).encode() if body is not None else None
+              headers = {'Origin': 'https://127.0.0.1:8000', 'Content-Type': 'application/json'}
+              request = urllib.request.Request('http://127.0.0.1:8000/api/' + path, data=data, headers=headers)
+              with urllib.request.urlopen(request, timeout=5) as result:
+                  print(request.get_method(), path, result.status)
+                  return json.load(result)
+          cid = req('corpora', {'name': '课堂示例'})['id']
+          path = f'corpora/{cid}/documents'
+          raw = '测试关键词：图书借阅'.encode()
+          doc = req(path, {'filename': 'sample.txt', 'data': base64.b64encode(raw).decode()})
+          assert doc['content'] == raw.decode()
+          assert req(path)[0]['id'] == doc['id']
+          assert base64.b64decode(req(f"documents/{doc['id']}/source")['data']) == raw
+          print('PASS: create, import, list and download original')
+          PY
