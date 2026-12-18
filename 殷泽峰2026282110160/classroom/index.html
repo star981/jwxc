@@ -18,8 +18,11 @@
 <section class="row" id="manage"><label for="libraries">语料库</label><select id="libraries"></select><button id="rename">编辑库信息</button><button id="drop">删除库</button><span id="description"></span></section>
 <ol hidden class="steps" aria-label="演示进度"></ol>
 <section id="experiment" hidden>
-<div class="row"><h2>原文 · 01-借阅须知.txt</h2><b id="balance"></b></div>
-<div id="reference"></div><div id="trials"></div><div role="status" id="summary"></div></section>
+<div class="row"><h2 id="verdict">文件内容对照</h2><b id="balance"></b></div>
+<div id="comparison">
+<section><div class="row"><small>原文</small><strong id="originalName"></strong></div><div id="reference"></div></section>
+<section><div class="row"><small id="sideLabel">待上传</small><strong id="incomingName"></strong><button id="toggleHtml" hidden>查看正文</button></div><div id="incoming"></div></section>
+</div><div id="trials"></div><div role="status" id="summary"></div></section>
 <section class="desk">
 <aside>
 <div class="row top"><h2 id="lib">文档</h2><span id="total" class="pill"></span><button id="upload" class="flat" data-i="upload" title="可一次选择多份本地文件">导入</button>

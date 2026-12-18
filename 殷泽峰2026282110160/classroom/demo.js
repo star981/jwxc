@@ -146,11 +146,40 @@ async function newLibrary(base='图书馆资料'){
  const c=await api('/api/corpora','POST',{name,description:'多格式数据抽取课堂演示'});
  cid=c.id;$('lib').textContent=c.name;
 }
+function highlightText(container,text,key){
+ const pos=text.indexOf(key);
+ if(pos<0){container.textContent=text;return}
+ container.replaceChildren(text.slice(0,pos),node('mark',key),text.slice(pos+key.length));
+}
+function compareFiles(i,title,input){
+ const right=$('incoming'),left=$('reference'),toggle=$('toggleHtml');
+ $('originalName').textContent=files[0].name;
+ $('incomingName').textContent=title;
+ $('sideLabel').textContent=input?'本次上传':'待上传';
+ const text=input?new TextDecoder().decode(input):baseline.content;
+ left.textContent=baseline.content;
+ right.textContent=text;
+ toggle.hidden=i!==1;
+ if(i===1){
+  let source=true;
+  function draw(){
+   toggle.textContent=source?'查看正文':'查看源码';
+   if(source)right.replaceChildren(node('mark','<p>'),text.slice(3,-4),node('mark','</p>'));
+   else right.textContent=new DOMParser().parseFromString(text,'text/html').body.textContent;
+  }
+  toggle.onclick=()=>{source=!source;draw()};
+  draw();
+ }else if(i===2){
+  highlightText(left,baseline.content,'30 天');
+  highlightText(right,text,'31 天');
+ }
+ $('verdict').textContent=input?['仅文件名不同 · 原件相同','格式不同 · 抽取正文相同','借期变更 · 仅一处数字不同'][i]:'文件内容对照';
+}
 async function reset(){
  step=0;cid=null;
  baseline=await api('/samples/0?preview=true');
  if(!baseline.content.includes('30 天'))throw Error('请检查借阅须知中的借期。');
- $('reference').textContent=baseline.content;
+ compareFiles(0,'借阅须知副本.txt');
  $('trials').replaceChildren();
  for(const [i,title] of ['借阅须知副本.txt','借阅须知.html','借阅须知修订版.txt'].entries()){
   const row=node('div','','trial');
@@ -182,6 +211,8 @@ async function advance(){
  }
  const after=(await api(listURL())).length;
  if(after!==before+Number(step===2))throw Error('库内数量异常，请重来。');
+ compareFiles(step,title,input);
+ if(step===2)$('verdict').textContent+=' · '+result.split(' · ')[0]+' 相似';
  row.classList.add('tested');
  row.querySelector('b').textContent=result+'　'+before+' → '+after+' 份';
  $('balance').textContent='库内 '+after+' 份';

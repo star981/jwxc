@@ -58,7 +58,7 @@ styles = {
     'cover': ParagraphStyle('cover', fontName='Chinese', fontSize=11.5, leading=22, spaceAfter=12, textColor=colors.HexColor('#22465a')),
     'h2': ParagraphStyle('h2', fontName='Chinese', fontSize=16, leading=24, spaceBefore=18, spaceAfter=12, keepWithNext=True, textColor=colors.HexColor('#153b53')),
     'h3': ParagraphStyle('h3', fontName='Chinese', fontSize=12.5, leading=20, spaceBefore=13, spaceAfter=8, keepWithNext=True),
-    'code': ParagraphStyle('code', fontName='Chinese', fontSize=8.5, leading=14, spaceAfter=10, backColor=colors.HexColor('#eff4f7'), borderPadding=9, wordWrap='CJK'),
+    'code': ParagraphStyle('code', fontName='Chinese', fontSize=8.5, leading=14, spaceAfter=14, backColor=colors.HexColor('#eff4f7'), borderPadding=5, spaceBefore=7, wordWrap='CJK'),
     'caption': ParagraphStyle('caption', fontName='Chinese', fontSize=9, leading=14, spaceAfter=12, alignment=TA_CENTER, textColor=colors.HexColor('#426175')),
 }
 

@@ -6,6 +6,10 @@
 
 系统支持 TXT、Markdown、CSV、JSON、HTML、DOCX 和带文本层的 PDF。语料库与文档均可增删改查，并支持正文检索、同库去重、编辑和下载原件。解析在本地完成，无需大模型、API 密钥、外部数据库或前端构建工具。
 
+## 三级查重演示
+
+安装下方依赖后运行 `python demo.py`，选择“三级查重演示”。左右两栏对照改名副本、HTML 版本和借期修订版。可逐步操作或自动播放。演示库随服务退出清除，持久化管理请运行 `python app.py`。
+
 ## 运行项目
 
 从 [Gitee 课程仓库](https://gitee.com/jiuweixingchen/jwxc) 或 [GitHub 开发仓库](https://github.com/star981/jwxc) 获取项目，也可直接解压提交包。进入含 `app.py` 的 `殷泽峰2026282110160` 目录后，执行下列命令。
@@ -47,7 +51,7 @@ python -m unittest discover -s tests -v
 python tests/check_examples.py
 ```
 
-第一条命令运行 18 项抽取及 HTTP 测试。第二条使用七个实际文件核对正文、原件、检索、修订、错误处理和级联删除。[Ubuntu 与容器验证记录](https://github.com/star981/jwxc/actions/runs/48921655959) 对应验证分支提交 `3eef8b9`。
+第一条命令运行 19 项抽取及 HTTP 测试。第二条使用七个实际文件核对正文、原件、检索、修订、错误处理和级联删除。[Ubuntu 与容器验证记录](https://github.com/star981/jwxc/actions/runs/48921655959) 对应验证分支提交 `3eef8b9`。
 
 ## 文件与许可
 

@@ -30,6 +30,6 @@ python app.py
 
 ## 验证
 
-Windows 和 Ubuntu 各通过 18 项自动测试。随附七份样例均通过导入与原件核对。[Linux 测试及容器运行记录](https://github.com/star981/jwxc/actions/runs/48921655959) · [测试范围与证据](殷泽峰2026282110160/docs/交付检查.md)
+新版在 Windows 通过 19 项测试。基础版在 Windows 和 Ubuntu 各通过 18 项测试。随附七份样例均通过导入与原件核对。[Linux 测试及容器运行记录](https://github.com/star981/jwxc/actions/runs/48921655959) · [测试范围与证据](殷泽峰2026282110160/docs/交付检查.md)
 
 本项目使用 MIT 许可证。第三方依赖保留各自许可证。

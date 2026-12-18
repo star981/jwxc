@@ -68,7 +68,18 @@ dialog .row{justify-content:flex-end;gap:10px}#pending{max-height:40vh;overflow:
 
 #experiment{background:white;padding:clamp(16px,2vw,30px);border:1px solid var(--line);border-radius:18px}
 #balance{margin-left:auto;color:var(--teal)}
-#reference{margin:10px 0 18px;white-space:pre-line;color:#45616b;line-height:1.7}
+#comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 16px}
+#comparison section{border:1px solid #d2e0e7;background:#f6f9fc;border-radius:12px;padding:14px 18px}
+#comparison section+section{background:#f4fbf8;border-color:#bcded4}
+#comparison .row{min-height:32px;flex-wrap:wrap;gap:10px}
+#comparison small{color:#365973;background:#e2edf6;padding:3px 9px;border-radius:6px}
+#comparison #sideLabel{color:#085f51;background:#d8f2e8}
+#reference,#incoming{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(16px,1.28vw,20px);line-height:1.8;margin-top:9px}
+#comparison mark{background:#ffe2b4;color:#813a04;border-radius:4px;font-weight:700;padding:1px 3px}
+#incoming mark{background:#b6f1dc;color:#005143}
+#toggleHtml{margin-left:auto;padding:0 9px;font-size:13px;min-height:30px}
+@media(max-height:850px) and (min-width:881px){#experiment{padding:14px 18px}#experiment .trial{padding:10px;gap:3px}#comparison{margin:8px 0}#comparison section{padding:8px 14px}#summary{margin-top:10px;padding:8px 12px}}
+@media(max-width:780px){#comparison{grid-template-columns:1fr}#verdict{font-size:16px}#balance{white-space:nowrap}}
 #trials{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .trial{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--muted)}
 .trial strong{font-size:17px;color:var(--ink)}.trial b{font-size:14px}
