@@ -6,6 +6,11 @@ function status(message, error = false) { $('status').textContent = message; $('
 async function api(path, method = 'GET', data) {
   const response = await fetch('/api/' + path, {method, headers: {'Content-Type': 'application/json'}, body: data === undefined ? undefined : JSON.stringify(data)});
   const result = await response.json();
+  if (result.duplicate === 'text' && !data.keep_text) {
+    if (confirm(data.filename+' · '+result.error+'。原文件不同。\n确定：保留两份原件\n取消：跳过本次导入'))
+      return api(path,method,{...data,keep_text:true});
+    throw new Error('正文重复，已跳过');
+  }
   if (!response.ok) throw new Error(result.error || '请求失败');
   return result;
 }
@@ -74,7 +79,7 @@ $('upload').onchange = guard(async e => {
     for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
     const row = await api(`corpora/${targetId}/documents`, 'POST', {filename: file.name, data: btoa(binary)});
     if (corpus && corpus.id === targetId) { await loadCorpora(); await openDocument(row.id); }
-    status('导入成功，已保存原文件及抽取文本。');
+    status('导入成功。'+(row.comparison||'已保存原文件及抽取文本。'));
   } finally { e.target.value = ''; }
 });
 loadCorpora().catch(e => status(e.message, true));

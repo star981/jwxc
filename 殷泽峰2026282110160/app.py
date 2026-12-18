@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import math
+import re
+import unicodedata
+from collections import Counter
 import base64
 import binascii
 import csv
@@ -128,6 +132,53 @@ def extract(filename, raw):
     return suffix.lstrip('.'), text
 
 
+class Duplicate(Exception):
+    def __init__(self, level, name):
+        self.level = level
+        super().__init__(('原文件完全相同' if level == 'file' else '标准化正文相同') + '：' + name)
+
+
+def normalized(kind, text):
+    if kind == 'pdf':
+        text = re.sub(r'(?m)^\[第 \d+ 页\]\n', '', text)
+    return ''.join(unicodedata.normalize('NFC', text).split())
+
+
+def vector(text):
+    counts = Counter(text[i:i+3] for i in range(len(text)-2))
+    return counts, math.sqrt(sum(v*v for v in counts.values()))
+
+
+def compare_import(db, cid, digest, kind, content, keep):
+    # 只比较同库首次抽取的文本，不受用户后续修订影响。
+    same = db.execute('SELECT filename FROM documents WHERE corpus_id=? AND sha256=?',
+                      (cid, digest)).fetchone()
+    if same:
+        raise Duplicate('file', same['filename'])
+    text = normalized(kind, content)
+    fingerprint = hashlib.sha256(text.encode()).digest()
+    features = None
+    best = None
+    high = 0.0
+    for row in db.execute('SELECT filename,format,original_content FROM documents WHERE corpus_id=? ORDER BY id', (cid,)):
+        other = normalized(row['format'], row['original_content'])
+        if text and hashlib.sha256(other.encode()).digest() == fingerprint:
+            if not keep:
+                raise Duplicate('text', row['filename'])
+            return '已保留不同原件，标准化正文与「'+row['filename']+'」相同。'
+        if min(len(text), len(other)) < 3:
+            continue
+        if features is None:
+            features = vector(text)
+        a, na = features
+        b, nb = vector(other)
+        score = sum(count*b.get(key, 0) for key, count in a.items())/(na*nb)
+        if score >= 0.8 and score > high:
+            high = score
+            best = f"与「{row['filename']}」文字相似度 {min(score,1):.1%}，已保留两份。"
+    return best or ''
+
+
 class Store:
     """SQLite 为唯一持久化源；原文件与抽取结果在同一事务中保存。"""
     def __init__(self, path):
@@ -209,10 +260,13 @@ class Store:
                             raise Invalid('文件编码错误')
                         filename = clean_name(body.get('filename'), 240)
                         kind, content = extract(filename, raw)
+                        digest = hashlib.sha256(raw).hexdigest()
+                        db.execute('BEGIN IMMEDIATE')
+                        hint = compare_import(db, cid, digest, kind, content, body.get('keep_text') is True)
                         timestamp = now()
                         cursor = db.execute('INSERT INTO documents(corpus_id,title,filename,format,content,original_content,source,sha256,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
-                                            (cid, filename, filename, kind, content, content, raw, hashlib.sha256(raw).hexdigest(), timestamp, timestamp))
-                        return self.public(self.document(db, cursor.lastrowid))
+                                            (cid, filename, filename, kind, content, content, raw, digest, timestamp, timestamp))
+                        return {**self.public(self.document(db, cursor.lastrowid)), 'comparison': hint}
             if len(parts) in (3, 4) and parts[:2] == ['api', 'documents']:
                 try:
                     did = int(parts[2])
@@ -279,6 +333,8 @@ def make_app(store):
                 raise Invalid('请求须为 JSON 对象')
             payload = await run_in_threadpool(store.dispatch, request.method, path, body, parse_qs(request.url.query))
             return response(201 if request.method == 'POST' else 200, payload)
+        except Duplicate as error:
+            return response(409, {'error': str(error), 'duplicate': error.level})
         except Missing as error:
             return response(404, {'error': str(error)})
         except sqlite3.IntegrityError:

@@ -100,6 +100,22 @@ class HTTPTests(unittest.TestCase):
         _, second = self.upload(cid, b'second')
         self.assertEqual(self.req(f'/api/corpora/{cid}', 'DELETE')[0], 200)
         self.assertEqual(self.req(f'/api/documents/{second["id"]}')[0], 404)
+    def test_multilevel(self):
+        cid = self.create('多级查重')
+        original = '图书馆开放时间为周一至周六上午八点至下午五点，请携带有效证件入馆。'
+        raw = original.encode()
+        self.assertEqual(self.upload(cid,raw)[0],201)
+        self.assertEqual(self.upload(cid,raw,'renamed.txt')[1]['duplicate'],'file')
+        html = ('<p>'+original+' </p>').encode()
+        self.assertEqual(self.upload(cid,html,'a.html')[1]['duplicate'],'text')
+        status, row = self.req(f'/api/corpora/{cid}/documents','POST',
+            {'filename':'a.html','data':base64.b64encode(html).decode(),'keep_text':True})
+        self.assertEqual(status,201)
+        self.assertIn('正文',row['comparison'])
+        self.assertIn('相似度',self.upload(cid,original.replace('五点','六点').encode())[1]['comparison'])
+        self.assertEqual(self.upload(cid,b'unrelated content')[1]['comparison'],'')
+        self.assertEqual(self.upload(self.create('other'),raw)[0],201)
+
     def test_duplicates_and_rollback(self):
         cid = self.create('去重')
         self.assertEqual(self.req('/api/corpora', 'POST', {'name': '去重'})[0], 409)

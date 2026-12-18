@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多格式数据抽取与语料库管理 · 语料工作台</title>
+<link rel="icon" href="/classroom/logo.svg"><link rel="stylesheet" href="/classroom/demo.css"><script defer src="/classroom/demo.js"></script></head>
+<body>
+<header><nav><div class="brand"><img src="/classroom/logo.svg" width="34" height="34" alt="">语料工作台</div>
+<span class="sep"></span><span class="course">武汉大学开源软件与技术课程 2026</span>
+<div class="actions"><button id="notes" class="flat" data-i="book">讲解词</button><button id="full" class="flat" data-i="full">全屏</button><a class="flat" id="original" href="/original" target="_blank" rel="noopener" data-i="external">原版界面</a></div></nav></header>
+<main>
+<section class="hero">
+<div class="eyebrow">语 料 工 作 台　 /　 第 1 题 <span></span> 殷泽峰　2026282110160</div>
+<h1>多格式数据抽取与语料库管理</h1>
+<div class="controls" id="tools"><button id="local" class="primary" data-i="upload">导入本地文件</button><button id="create">新建语料库</button><a href="/?demo" id="demoLink" data-i="play">三级查重演示</a></div>
+<div class="controls" id="guided" hidden><a href="/" class="flat">返回工作台</a><button id="next" class="primary" disabled>读取样例中</button>
+<button id="auto" disabled data-i="play">自动演示</button><button class="flat" id="again" data-i="reset">重来</button></div>
+</section>
+<section class="row" id="manage"><label for="libraries">语料库</label><select id="libraries"></select><button id="rename">编辑库信息</button><button id="drop">删除库</button><span id="description"></span></section>
+<ol hidden class="steps" aria-label="演示进度"></ol>
+<section id="experiment" hidden>
+<div class="row"><h2>原文 · 01-借阅须知.txt</h2><b id="balance"></b></div>
+<div id="reference"></div><div id="trials"></div><div role="status" id="summary"></div></section>
+<section class="desk">
+<aside>
+<div class="row top"><h2 id="lib">文档</h2><span id="total" class="pill"></span><button id="upload" class="flat" data-i="upload" title="可一次选择多份本地文件">导入</button>
+<input type="file" multiple hidden id="file" accept=".txt,.md,.csv,.html,.htm,.json,.pdf,.docx"></div>
+<form id="query"><span data-i="search"></span><input id="q" type="search" placeholder="搜索标题或正文" aria-label="关键词" maxlength="200" autocomplete="off"><button id="search">搜索</button></form>
+<div id="rows" role="list" aria-label="文档列表"></div>
+</aside>
+<article>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="body"><div class="row titlebar"><span id="fileIcon"></span><div class="identity"><input id="title" aria-label="文档标题" maxlength="240"><div id="meta"></div></div>
+<button id="verify" class="flat">核验原件</button><button class="flat" id="download" data-i="download">下载原件</button><button class="flat square" id="remove" title="删除此文档" aria-label="删除此文档" data-i="trash"></button></div>
+<div class="pad"><div id="match" hidden></div><textarea id="content" spellcheck="false" aria-label="抽取正文"></textarea><div id="proof" hidden></div></div>
+<div class="row bottom"><span id="flag"></span><span id="count"></span><button id="save" class="primary" data-i="save" disabled>保存修改</button></div></div>
+<div id="blank" hidden>从左侧选择一份文档</div>
+</article></section>
+<footer><span><b id="light"></b><span id="runtime">正在连接</span></span><span>FastAPI　 /　 SQLite　 /　 本地解析，无大模型调用</span><a href="https://gitee.com/jiuweixingchen/jwxc" target="_blank" rel="noopener" data-i="external">Gitee 项目</a></footer>
+</main>
+<dialog id="library"><form id="libraryForm"><h2 id="heading"></h2><label>库名<input id="libName" required maxlength="80"></label><label>描述<textarea id="desc" rows="3" maxlength="500"></textarea></label><div class="row"><button type="button" id="cancelLib">取消</button><button class="primary">确认</button></div></form></dialog>
+<dialog id="review"><h2>确认导入</h2><p id="destination"></p><p>同库检查 · 相同原件自动跳过，正文相同可选保留，文字相似度 ≥ 80% 时提示。</p><ul id="pending" style="overflow-wrap:anywhere"></ul><div class="row"><button class="flat" id="cancelImport">取消</button><button class="primary" id="commitImport">确认导入</button></div></dialog><dialog id="talk"><div class="row"><h2>课堂讲解词</h2><button class="flat square" id="close" aria-label="关闭" data-i="close"></button></div><p>用同一份借阅须知，依次改变文件名、格式和借期。</p><div id="talks"></div><p>系统比较的是文字重合程度，不判断语义。即使只有一个数字变化，也可能改变借阅规则。</p></dialog>
+</body></html>
